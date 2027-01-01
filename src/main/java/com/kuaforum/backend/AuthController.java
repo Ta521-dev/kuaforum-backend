@@ -2,6 +2,7 @@ package com.kuaforum.backend;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -19,7 +20,7 @@ public class AuthController {
         this.salonRepository = salonRepository;
     }
 
-    // 1. تسجيل حساب حلاق جديد (مع اسم المحل والعنوان والموقع الجغرافي)
+    // 1. تسجيل حساب حلاق جديد (مع اسم المحل والعنوان والموقع الجغرافي وفترة تجريبية 30 يوماً)
     @PostMapping("/register-barber")
     public ResponseEntity<?> registerBarber(@RequestBody Map<String, Object> body) {
         String email = (String) body.get("email");
@@ -49,11 +50,13 @@ public class AuthController {
         user.setAddress(address);
         User savedUser = userRepository.save(user);
 
-        // حفظ المحل في جدول salons مع الإحداثيات إن وُجدت
+        // حفظ المحل في جدول salons مع الإحداثيات وفترة تجريبية 30 يوماً مجاناً
         Salon salon = new Salon();
         salon.setOwner(savedUser);
         salon.setShopName(shopName);
         salon.setAddress(address);
+        salon.setIsPro(false);
+        salon.setSubscriptionEndDate(LocalDate.now().plusDays(30));
 
         if (body.get("latitude") != null && !body.get("latitude").toString().isBlank()) {
             salon.setLatitude(Double.valueOf(body.get("latitude").toString()));
@@ -65,12 +68,15 @@ public class AuthController {
         Salon savedSalon = salonRepository.save(salon);
 
         Map<String, Object> response = new HashMap<>();
-        response.put("message", "تم إنشاء حساب الحلاق والمحل بنجاح");
+        response.put("message", "تم إنشاء حساب الحلاق والمحل بنجاح مع 30 يوماً مجانياً");
         response.put("userId", savedUser.getId());
         response.put("salonId", savedSalon.getId());
         response.put("shopName", savedSalon.getShopName());
         response.put("latitude", savedSalon.getLatitude());
         response.put("longitude", savedSalon.getLongitude());
+        response.put("isPro", savedSalon.getIsPro());
+        response.put("subscriptionEndDate", savedSalon.getSubscriptionEndDate());
+        response.put("isSubscriptionActive", savedSalon.isSubscriptionActive());
         return ResponseEntity.status(201).body(response);
     }
 
@@ -123,7 +129,7 @@ public class AuthController {
         response.put("lastName", user.getLastName());
         response.put("role", user.getRole());
 
-        // إذا كان المستخدم حلاقاً، نُرجع اسم محله وعنوانه وموقعه على الخريطة
+        // إذا كان المستخدم حلاقاً، نُرجع اسم محله وعنوانه وموقعه وحالة اشتراكه
         if ("barber".equals(user.getRole())) {
             salonRepository.findByOwnerId(user.getId()).ifPresent(salon -> {
                 response.put("salonId", salon.getId());
@@ -131,6 +137,9 @@ public class AuthController {
                 response.put("shopAddress", salon.getAddress());
                 response.put("latitude", salon.getLatitude());
                 response.put("longitude", salon.getLongitude());
+                response.put("isPro", salon.getIsPro());
+                response.put("subscriptionEndDate", salon.getSubscriptionEndDate());
+                response.put("isSubscriptionActive", salon.isSubscriptionActive());
             });
         }
 
