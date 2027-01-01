@@ -46,6 +46,9 @@ public class BookingController {
             m.put("address", salon.getAddress());
             m.put("latitude", salon.getLatitude());
             m.put("longitude", salon.getLongitude());
+            m.put("imageUrl", salon.getImageUrl());
+            m.put("galleryUrls", salon.getGalleryUrls());
+            m.put("loyaltyEnabled", salon.getLoyaltyEnabled());
 
             if (salon.getOwner() != null) {
                 m.put("ownerName", salon.getOwner().getFirstName() + " " + salon.getOwner().getLastName());
