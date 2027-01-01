@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -122,5 +123,34 @@ public class SalonController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("error", "فشل حذف الصورة: " + e.getMessage()));
         }
+    }
+
+    // === دالة جديدة لتفعيل وتمديد الاشتراك يدوياً (شهري 30 يوماً أو سنوي 365 يوماً) ===
+    @PutMapping("/{salonId}/extend-subscription")
+    public ResponseEntity<?> extendSubscription(
+            @PathVariable Integer salonId,
+            @RequestParam(defaultValue = "30") int days
+    ) {
+        Salon salon = salonRepository.findById(salonId).orElse(null);
+        if (salon == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "الصالون غير موجود."));
+        }
+
+        LocalDate baseDate = (salon.getSubscriptionEndDate() != null
+                && salon.getSubscriptionEndDate().isAfter(LocalDate.now()))
+                ? salon.getSubscriptionEndDate()
+                : LocalDate.now();
+
+        salon.setIsPro(true);
+        salon.setSubscriptionEndDate(baseDate.plusDays(days));
+        salonRepository.save(salon);
+
+        return ResponseEntity.ok(Map.of(
+                "message", "تم تمديد الاشتراك بنجاح",
+                "salonId", salon.getId(),
+                "isPro", salon.getIsPro(),
+                "subscriptionEndDate", salon.getSubscriptionEndDate().toString()
+        ));
     }
 }
