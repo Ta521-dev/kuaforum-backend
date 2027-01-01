@@ -1,6 +1,7 @@
 package com.kuaforum.backend;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +28,7 @@ public class Salon {
     private Double latitude;
     private Double longitude;
 
-    // === الحقول الجديدة الخاصة بالصور والولاء ===
+    // === الحقول الخاصة بالصور والولاء ===
     @Column(name = "image_url")
     private String imageUrl;
 
@@ -36,6 +37,13 @@ public class Salon {
 
     @Column(name = "loyalty_enabled")
     private Boolean loyaltyEnabled = false;
+
+    // === حقول الاشتراك الجديدة (Freemium / Pro) ===
+    @Column(name = "is_pro")
+    private Boolean isPro = false;
+
+    @Column(name = "subscription_end_date")
+    private LocalDate subscriptionEndDate;
 
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -115,6 +123,30 @@ public class Salon {
 
     public void setLoyaltyEnabled(Boolean loyaltyEnabled) {
         this.loyaltyEnabled = loyaltyEnabled;
+    }
+
+    public Boolean getIsPro() {
+        return isPro != null ? isPro : false;
+    }
+
+    public void setIsPro(Boolean isPro) {
+        this.isPro = isPro;
+    }
+
+    public LocalDate getSubscriptionEndDate() {
+        return subscriptionEndDate;
+    }
+
+    public void setSubscriptionEndDate(LocalDate subscriptionEndDate) {
+        this.subscriptionEndDate = subscriptionEndDate;
+    }
+
+    // دالة مساعدة تتحقق هل الصالون فعّال حالياً (تجريبي أو مدفوع)
+    public boolean isSubscriptionActive() {
+        if (subscriptionEndDate == null) {
+            return true; // للصالونات القديمة المسجلة قبل هذا التحديث
+        }
+        return !LocalDate.now().isAfter(subscriptionEndDate);
     }
 
     public LocalDateTime getCreatedAt() {
