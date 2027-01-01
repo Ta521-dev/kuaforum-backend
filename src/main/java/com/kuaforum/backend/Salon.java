@@ -2,6 +2,8 @@ package com.kuaforum.backend;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "salons")
@@ -11,8 +13,9 @@ public class Salon {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @OneToOne
-    @JoinColumn(name = "owner_id", nullable = false, unique = true)
+    // ربط الصالون بصاحب المحل (الحلاق)
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
 
     @Column(name = "shop_name", nullable = false)
@@ -21,33 +24,104 @@ public class Salon {
     @Column(nullable = false)
     private String address;
 
-    @Column(name = "latitude")
     private Double latitude;
-
-    @Column(name = "longitude")
     private Double longitude;
+
+    // === الحقول الجديدة الخاصة بالصور والولاء ===
+    @Column(name = "image_url")
+    private String imageUrl;
+
+    @Column(name = "gallery_urls", columnDefinition = "text[]")
+    private List<String> galleryUrls = new ArrayList<>();
+
+    @Column(name = "loyalty_enabled")
+    private Boolean loyaltyEnabled = false;
 
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    // Getters and Setters
-    public Integer getId() { return id; }
-    public void setId(Integer id) { this.id = id; }
+    // === Getters & Setters ===
 
-    public User getOwner() { return owner; }
-    public void setOwner(User owner) { this.owner = owner; }
+    public Integer getId() {
+        return id;
+    }
 
-    public String getShopName() { return shopName; }
-    public void setShopName(String shopName) { this.shopName = shopName; }
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
-    public String getAddress() { return address; }
-    public void setAddress(String address) { this.address = address; }
+    public User getOwner() {
+        return owner;
+    }
 
-    public Double getLatitude() { return latitude; }
-    public void setLatitude(Double latitude) { this.latitude = latitude; }
+    public void setOwner(User owner) {
+        this.owner = owner;
+    }
 
-    public Double getLongitude() { return longitude; }
-    public void setLongitude(Double longitude) { this.longitude = longitude; }
+    public String getShopName() {
+        return shopName;
+    }
 
-    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setShopName(String shopName) {
+        this.shopName = shopName;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public List<String> getGalleryUrls() {
+        if (galleryUrls == null) {
+            galleryUrls = new ArrayList<>();
+        }
+        return galleryUrls;
+    }
+
+    public void setGalleryUrls(List<String> galleryUrls) {
+        this.galleryUrls = galleryUrls != null ? galleryUrls : new ArrayList<>();
+    }
+
+    public Boolean getLoyaltyEnabled() {
+        return loyaltyEnabled != null ? loyaltyEnabled : false;
+    }
+
+    public void setLoyaltyEnabled(Boolean loyaltyEnabled) {
+        this.loyaltyEnabled = loyaltyEnabled;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 }
