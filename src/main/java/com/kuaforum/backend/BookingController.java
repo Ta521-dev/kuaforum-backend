@@ -143,10 +143,15 @@ public class BookingController {
         return ResponseEntity.ok(bookedHours);
     }
 
-    // 7) إنشاء حجز جديد (مع منع حجز نفس الساعة مرتين)
+    // 7) إنشاء حجز جديد (مع منع حجز نفس الساعة مرتين + حماية من القيم الفارغة)
     @PostMapping("/appointments")
     public ResponseEntity<?> createAppointment(@RequestBody Map<String, Object> body) {
         try {
+            if (body.get("customerId") == null || body.get("salonId") == null
+                    || body.get("serviceId") == null || body.get("appointmentTime") == null) {
+                return ResponseEntity.badRequest().body(Map.of("error", "بيانات الحجز غير مكتملة (معرّف الزبون أو الصالون مفقود)"));
+            }
+
             Integer customerId = Integer.valueOf(body.get("customerId").toString());
             Integer salonId = Integer.valueOf(body.get("salonId").toString());
             Integer serviceId = Integer.valueOf(body.get("serviceId").toString());
@@ -186,7 +191,7 @@ public class BookingController {
         }
     }
 
-    // 8) مواعيد الحلاق
+    // 8) مواعيد الحلاق (تمت إضافة customerId هنا لإصلاح زر ختم الولاء اليدوي)
     @GetMapping("/salons/{salonId}/appointments")
     public ResponseEntity<?> getSalonAppointments(@PathVariable Integer salonId) {
         List<Appointment> appointments = appointmentRepository.findBySalonIdOrderByAppointmentTimeDesc(salonId);
@@ -199,6 +204,7 @@ public class BookingController {
             m.put("appointmentTime", a.getAppointmentTime());
 
             if (a.getCustomer() != null) {
+                m.put("customerId", a.getCustomer().getId());
                 m.put("customerName", a.getCustomer().getFirstName() + " " + a.getCustomer().getLastName());
                 m.put("customerPhone", a.getCustomer().getPhone());
             }
@@ -213,7 +219,7 @@ public class BookingController {
         return ResponseEntity.ok(result);
     }
 
-    // 9) مواعيد الزبون
+    // 9) مواعيد الزبون (تمت إضافة salonId هنا لعمل بطاقة الولاء وإعادة الحجز بدقة)
     @GetMapping("/customers/{customerId}/appointments")
     public ResponseEntity<?> getCustomerAppointments(@PathVariable Integer customerId) {
         List<Appointment> appointments = appointmentRepository.findByCustomerIdOrderByAppointmentTimeDesc(customerId);
@@ -226,6 +232,7 @@ public class BookingController {
             m.put("appointmentTime", a.getAppointmentTime());
 
             if (a.getSalon() != null) {
+                m.put("salonId", a.getSalon().getId());
                 m.put("salonName", a.getSalon().getShopName());
                 m.put("salonAddress", a.getSalon().getAddress());
             }
